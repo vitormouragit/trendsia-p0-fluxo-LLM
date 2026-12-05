@@ -35,3 +35,20 @@ Testes de situações de **sucesso e de falha** da aplicação do P0 (ferramenta
  
 Ao documentar os resultados, não cole chaves nem dados sensíveis. Os logs do programa devem guardar apenas o necessário para investigar o comportamento.
  
+## Cobertura dos casos
+ 
+Os testes automáticos ficam em `tests/test_main.py` e usam um cliente falso no lugar do LLM, então não gastam cota nem usam chave real. Para executar: `pip install -r requirements-dev.txt` e depois `pytest`.
+ 
+| Caso | Como é testado |
+| --- | --- |
+| S1 | Automático (`test_s1_fluxo_completo_exibe_resposta`) e manual, com o LLM real |
+| S2, S3 | Manual, com o LLM real: a qualidade da resposta não pode ser verificada por teste automático |
+| S4 | Automático para a montagem da solicitação (`test_s4_solicitacao_tem_instrucao_de_sistema_e_descricao`); o formato real da resposta é conferido à mão |
+| F1 | Automático (`test_f1_entrada_vazia_nao_chama_a_api`) |
+| F2 | Manual, com o LLM real |
+| F3 | Automático (`test_f3_credencial_ausente_informa_a_variavel`) |
+| F4 | Automático (`test_erros_do_servico_geram_mensagem_clara[f4_chave_invalida]`) e manual, com uma chave incorreta |
+| F5 | Automático (`[f5_sem_conexao]`) e manual, sem rede |
+| F6 | Automático (`[f6_timeout]`) |
+| F7 | Manual: conferir se as bibliotecas sugeridas existem |
+| Extras | Serviço indisponível (503), limite de uso (429), modelo recusado (400) e resposta vazia |
