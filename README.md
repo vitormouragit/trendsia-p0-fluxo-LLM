@@ -1,167 +1,232 @@
-# P0 — Ferramentas para estudos comparativos de classificadores de Machine Learning
+# P0 — Assistente de ferramentas para comparar classificadores de Machine Learning
 
-Aplicação em Python, executada no terminal, que recebe a **descrição em texto livre** de um estudo comparativo de classificadores de Machine Learning e usa um LLM para devolver uma **lista de classificadores candidatos**, cada um com uma explicação curta e as bibliotecas Python para utilizá-lo.
+Aplicação de terminal em Python que recebe a descrição, em texto livre, de um estudo comparativo de classificadores de Machine Learning e usa um LLM (Gemini, via API compatível com a da OpenAI) para devolver uma lista de classificadores adequados, com uma explicação curta de cada um e a biblioteca para utilizá-lo.
 
-Projeto individual do P0 (primeiro fluxo com LLM). Estado atual: **nível Básico**.
+Projeto individual do P0 — Primeiro fluxo com LLM.
 
-## O problema
+**Vídeo de demonstração:** <https://youtu.be/fmUrWY9Jowk>
 
-Um estudante que realiza um estudo comparativo entre classificadores de Machine Learning precisa transformar a **descrição textual do seu estudo** em uma **lista organizada de classificadores candidatos e das ferramentas (bibliotecas) para utilizá-los**, porque atualmente enfrenta a dificuldade de buscar essas ferramentas em documentações dispersas.
-
-- **Quem tem a necessidade:** o próprio autor, em estudos de comparação entre classificadores.
-- **Entrada:** descrição do estudo em texto livre (tipo de dados, objetivo, restrições).
-- **Saída:** lista de classificadores candidatos, cada um com explicação curta e bibliotecas Python.
-- **Por que um LLM:** a entrada é linguagem livre e precisa ser interpretada. Uma tabela ou regra fixa não cobre a variedade de descrições possíveis.
-- **Fora do escopo:** o programa não executa nem compara os classificadores, apenas orienta quais ferramentas usar.
-
-## Como funciona
-
-1. O programa lê a descrição do estudo digitada no terminal.
-2. Carrega a configuração das variáveis de ambiente.
-3. Envia ao LLM uma instrução de sistema e a descrição.
-4. Mostra no terminal o texto devolvido pelo modelo.
-
-## Requisitos
-
-- Python 3 instalado (testado com: [PREENCHER versão])
-- Git
-- Uma **chave de API do Gemini**, gerada no [Google AI Studio](https://aistudio.google.com). O uso pode gerar custos conforme as regras do provedor, que ficam sob responsabilidade de quem executa.
-
-## Instalação
-
-Os comandos abaixo são para o **PowerShell (Windows)**. Em Linux ou macOS, a ativação do ambiente virtual é `source .venv/bin/activate` e o restante é igual.
-
-```powershell
-git clone [PREENCHER endereço do repositório]
-cd [PREENCHER nome da pasta]
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-```
-
-Se o PowerShell bloquear a ativação do ambiente, rode `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` e tente de novo.
-
-## Configuração do acesso ao LLM
-
-O projeto usa o **Gemini**, por meio do endereço compatível com a API da OpenAI, com a biblioteca `openai`.
-
-1. Gere uma chave de API no Google AI Studio (página "API Keys").
-2. Copie o arquivo de exemplo:
-
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-
-3. Abra o `.env` e preencha:
-
-   | Variável | O que colocar |
-   | --- | --- |
-   | `LLM_API_KEY` | A chave gerada no AI Studio |
-   | `LLM_API_URL` | `https://generativelanguage.googleapis.com/v1beta/openai/` |
-   | `LLM_MODEL` | O nome atual de um modelo do Gemini (ex.: `gemini-3.7-flash`). Os nomes mudam com o tempo, então confira na documentação do Gemini. |
-
-**Atenção:** o arquivo `.env` contém a chave e **nunca deve ser versionado**. Ele já está no `.gitignore`.
-
-## Execução
-
-```powershell
-python main.py
-```
-
-Quando aparecer `Descreva o seu estudo:`, digite a descrição e pressione Enter.
-
-### Exemplo de uso
-
-Entrada:
-
-```
-Quero comparar classificadores para prever se um cliente vai cancelar o serviço, com cerca de 2 mil linhas de dados tabulares e poucas colunas numéricas. Preciso que o resultado seja interpretável.
-```
-
-Saída esperada: uma lista de classificadores adequados ao caso (por exemplo, modelos interpretáveis para dados tabulares), cada um com explicação curta e bibliotecas Python. O texto exato varia a cada execução.
-
-### 1. Regressão Logística (Logistic Regression)
-* **Por que serve ao estudo:** É o padrão-ouro para classificação binária interpretável. Em datasets com poucas colunas numéricas, ela permite extrair coeficientes que mostram diretamente a direção e o impacto (razão de chances ou *odds ratio*) de cada variável no aumento ou redução da probabilidade de cancelamento (*churn*).
-* **Bibliotecas Python:** `scikit-learn`, `statsmodels` (esta última fornece tabelas estatísticas detalhadas com valores-p e intervalos de confiança).
+**Tags do projeto:** `p0-basico`, `p0-intermediario`, `p0-avancado`
 
 ---
 
+## 1. Problema escolhido
 
-### 2. Árvore de Decisão (Decision Tree Classifier)
-* **Por que serve ao estudo:** Traduz as decisões do modelo em regras lógicas condicionais simples (estruturas do tipo "SE/ENTÃO"). Você pode plotar a árvore completa e visualizar claramente os pontos de corte numéricos que levam um cliente a ser classificado como provável desistente.
-* **Bibliotecas Python:** `scikit-learn`.
+Uma pessoa que realiza um estudo comparativo de classificadores de Machine Learning precisa transformar a descrição do seu estudo (tipo de dado, tamanho, desbalanceamento, objetivo) em uma lista organizada de classificadores e das bibliotecas que permitem usá-los, porque atualmente precisa pesquisar em várias fontes para descobrir por onde começar.
 
----
+## 2. Usuário ou público
 
-### 3. Explainable Boosting Machine (EBM)
-* **Por que serve ao estudo:** É um Modelo Aditivo Generalizado (GAM) moderno projetado especificamente para ser tão preciso quanto modelos complexos (como Random Forest ou XGBoost), mas 100% inteligível. Ele gera gráficos de funções que mostram exatamente como cada valor de cada variável numérica afeta a predição final, sem necessidade de aproximações externas.
-* **Bibliotecas Python:** `interpret`.
+Estudantes e iniciantes em ciência de dados que vão montar um estudo comparativo e ainda não conhecem bem os classificadores disponíveis nem as ferramentas para usá-los.
 
----
+## 3. Por que usar um LLM
 
-### 4. Naive Bayes Gaussiano (Gaussian Naive Bayes)
-* **Por que serve ao estudo:** Um classificador probabilístico leve e muito rápido, adequado para amostras pequenas com variáveis contínuas. A interpretabilidade vem da sua transparência matemática: é possível analisar a média e o desvio padrão de cada variável para cada classe (quem cancelou vs. quem permaneceu) e entender as probabilidades calculadas.
-* **Bibliotecas Python:** `scikit-learn`.
+- A entrada é texto livre e variado: cada pessoa descreve o estudo de um jeito. Não há formato fixo que uma regra simples consiga interpretar.
+- A saída exige adaptar a sugestão ao contexto descrito (por exemplo, dados tabulares desbalanceados pedem escolhas diferentes de um problema com imagens).
+- Uma tabela fixa de "problema → classificador" não cobriria a variedade de descrições nem produziria explicações curtas sob medida.
 
----
+## 4. Como a solução funciona
 
-### Dica para o estudo:
-Para complementar a análise de interpretabilidade no seu trabalho acadêmico, você pode utilizar a biblioteca `shap` (SHAP values) sobre a Regressão Logística ou a Árvore de Decisão para demonstrar a contribuição individual de cada cliente previsto.
+```
+entrada (terminal) → validação → configuração → montagem da solicitação
+        → chamada ao LLM (API REST) → extração do texto → saída (terminal)
+```
 
-## Parâmetros configurados
+1. O programa lê a descrição digitada pelo usuário e rejeita entrada vazia.
+2. Carrega a configuração a partir de variáveis de ambiente (`.env`).
+3. Monta uma solicitação com uma instrução de sistema e a descrição do usuário.
+4. Envia ao LLM e valida a resposta (vazia, formato inesperado ou cortada pelo limite de tokens).
+5. Exibe o resultado. Qualquer falha prevista vira uma mensagem clara e o programa encerra com código 1, sem traceback.
 
-| Parâmetro | Valor | Motivo |
-| --- | --- | --- |
-| Temperatura | 0.2 | Respostas mais estáveis e menos criativas |
-| Tempo limite | 60 segundos | Evitar que o programa fique preso se o serviço não responder |
-| Instrução de sistema | Papel de assistente para estudos de classificadores; pede nome, explicação curta e bibliotecas; pede para citar só bibliotecas que o modelo tem certeza de que existem | Definir o formato e reduzir sugestões inventadas |
-
-## Tratamento de erros
-
-O programa mostra uma mensagem clara, sem expor a chave nem a descrição digitada, nos seguintes casos:
-
-- entrada vazia;
-- variáveis de ambiente ausentes;
-- chave de API inválida;
-- tempo esgotado ou falha de conexão;
-- serviço indisponível ou sobrecarregado (erros 429 e 5xx);
-- recusa do serviço por configuração (por exemplo, modelo inexistente);
-- resposta vazia do modelo.
-
-## Estrutura do repositório
+### Estrutura do repositório
 
 ```
 .
-├── .env.example      # modelo das variáveis de ambiente (sem valores reais)
-├── .gitignore        # impede o versionamento de .env, .venv/ e caches
-├── README.md
-├── requirements.txt  # dependências
-└── main.py           # programa
+├── main.py                 # orquestra o fluxo e trata os erros previstos
+├── src/
+│   ├── entrada.py          # leitura e validação da entrada
+│   ├── config.py           # carregamento e validação da configuração
+│   ├── prompt.py           # montagem das mensagens enviadas ao modelo
+│   ├── cliente.py          # chamada ao LLM e tradução dos erros do SDK
+│   ├── resposta.py         # extração e validação do texto da resposta
+│   ├── saida.py            # exibição do resultado e das mensagens de erro
+│   ├── erros.py            # exceções da aplicação
+│   └── logs.py             # configuração dos registros
+├── tests/                  # testes automáticos (sem chamada real ao LLM)
+├── .env.example            # modelo de configuração (sem segredos)
+├── requirements.txt        # dependências de execução, com versões fixas
+├── requirements-dev.txt    # dependências de desenvolvimento (inclui o pytest)
+├── pytest.ini
+├── RELATORIO_EXECUCAO.md
+└── README.md
 ```
 
-## Limitações conhecidas
+## 5. Limites do projeto
 
-- **O modelo pode inventar bibliotecas, classes ou funções que não existem.** A instrução de sistema pede cautela, mas isso não elimina o risco. Confira sempre a documentação oficial antes de usar uma sugestão.
-- As respostas **variam a cada execução** e dependem do modelo escolhido.
-- O serviço externo pode ficar **indisponível ou sobrecarregado** (erro 503). O programa avisa, mas não repete a chamada além das tentativas automáticas da biblioteca.
-- A descrição digitada é **enviada a um provedor externo**. Não inclua dados pessoais ou confidenciais.
-- O programa faz **uma única consulta por execução**, sem histórico de conversa.
-- O nome do modelo muda com o tempo, e modelos antigos podem ser descontinuados.
+- Execução local, pelo terminal, com um único LLM.
+- Entrada e saída apenas em texto. A entrada é lida em **uma linha**; descrições com várias linhas coladas devem ser escritas em um único parágrafo.
+- Fora do escopo: aplicação web, interface gráfica, banco de dados, RAG, agentes, comparação entre modelos e implantação em nuvem.
 
-## Uso de ferramentas de IA no desenvolvimento
+## 6. Versões utilizadas
 
-Declaro que utilizei ferramentas de IA durante o desenvolvimento deste projeto:
+| Item | Versão |
+|---|---|
+| Python | 3.11.9 (testado no Windows) |
+| openai (SDK) | 3.60.0 |
+| python-dotenv | 1.0.1 |
+| pytest (apenas desenvolvimento) | 9.2.0 |
 
-- **Ferramenta:** Claude (Anthropic), em conversa no claude.ai.
-- **Para que foi usada:** compreender o enunciado, delimitar o problema, planejar casos de teste, a estrutura do repositório e o fluxo de commits, gerar a primeira versão do código em Python e rascunhar este README.
-- **O que foi feito por mim:** [PREENCHER: escolha do problema, geração e configuração da chave, execução, testes e correções, commits e publicação.]
-- **Revisão:** o código foi lido, executado e testado por mim antes de ser incorporado, e as decisões do projeto foram discutidas e confirmadas por mim.
-- **Em tempo de execução:** o programa usa o LLM Gemini, descrito acima, para gerar a resposta ao usuário.
+As versões exatas estão no `requirements.txt` (execução) e no `requirements-dev.txt` (desenvolvimento e testes).
 
-## Status e próximos passos
+## 7. Instalação
 
-- [x] Nível Básico: entrada pelo terminal, chamada ao LLM, resposta exibida, credenciais fora do código, dependências declaradas.
-- [ ] Nível Intermediário: separar o código em módulos e aprimorar o tratamento de erros.
-- [ ] Nível Avançado: testes documentados e README completo e reprodutível.
+Pré-requisito: Python 3.11 ou superior e Git.
 
-Os casos de teste planejados estão em `docs/casos-de-teste.md`.
+**Windows (PowerShell)**
+
+```powershell
+git clone <URL_DO_REPOSITORIO>
+cd <PASTA_DO_REPOSITORIO>
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+Se o PowerShell bloquear a ativação do ambiente virtual, execute antes `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` (vale apenas para a janela atual).
+
+**Linux ou macOS**
+
+```bash
+git clone <URL_DO_REPOSITORIO>
+cd <PASTA_DO_REPOSITORIO>
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+## 8. Configuração do acesso ao LLM
+
+O projeto foi desenvolvido com o **Gemini**, usando a API compatível com a da OpenAI e a biblioteca `openai`.
+
+1. Gere uma chave de API no [Google AI Studio](https://aistudio.google.com/).
+2. Copie o modelo de configuração:
+
+   ```powershell
+   copy .env.example .env      # Windows
+   ```
+   ```bash
+   cp .env.example .env        # Linux/macOS
+   ```
+3. Edite o `.env` e preencha ao menos `LLM_API_KEY` e `LLM_MODEL` (use o nome atual do modelo indicado na documentação do Gemini / AI Studio).
+
+| Variável | Obrigatória | Padrão | Descrição |
+|---|---|---|---|
+| `LLM_API_KEY` | sim | — | Chave de API. Nunca versione o `.env`. |
+| `LLM_API_URL` | sim | — | Endereço da API compatível com a da OpenAI. |
+| `LLM_MODEL` | sim | — | Nome do modelo. |
+| `LLM_TIMEOUT` | não | `60` | Tempo máximo de espera, em segundos. |
+| `LLM_MAX_TOKENS` | não | `1000` | Limite de tokens da resposta. Aumente se a resposta vier cortada. |
+| `LLM_TEMPERATURE` | não | `0.2` | Temperatura de geração, entre 0 e 2. |
+| `LOG_LEVEL` | não | `INFO` | `DEBUG`, `INFO`, `WARNING` ou `ERROR`. |
+
+Os parâmetros de geração podem ser alterados somente pelo `.env`, sem editar o código.
+
+### Segurança
+
+- O `.env` está no `.gitignore` e nunca deve ser enviado ao repositório. Apenas o `.env.example`, sem valores reais, é versionado.
+- A chave não aparece em mensagens de erro, em logs nem na representação da configuração.
+- Se uma chave for publicada por engano, revogue-a imediatamente no Google AI Studio: remover o arquivo depois não a tira do histórico do Git.
+
+## 9. Execução
+
+Com o ambiente virtual ativado e o `.env` preenchido:
+
+```
+python main.py
+```
+
+O programa pede a descrição do estudo; digite em uma linha e pressione Enter.
+
+## 10. Exemplos de entrada e saída
+
+**Entrada**
+
+```
+Descreva o seu estudo: Estudo sobre cancelamento de clientes com dados tabulares, com classes desbalanceadas (só 10% cancelam).
+```
+
+**Saída**
+
+```
+<COLE AQUI A SAÍDA REAL DA EXECUÇÃO>
+```
+
+**Exemplo de falha (entrada vazia)**
+
+```
+Descreva o seu estudo:
+<COLE AQUI A MENSAGEM REAL EXIBIDA>
+```
+
+**Exemplo de falha (chave inválida)**
+
+```
+<COLE AQUI A MENSAGEM REAL EXIBIDA>
+```
+
+## 11. Registros (logs)
+
+Os registros ajudam a entender a execução e ficam em nível configurável por `LOG_LEVEL`. Eles contêm apenas metadados: tamanho da entrada em caracteres, modelo usado, tempo da chamada e tipo de erro. **Não** contêm a chave, a descrição digitada pelo usuário nem a resposta do modelo. Os registros das bibliotecas externas (`openai`, `httpx`) são limitados ao nível `WARNING` para que nenhum conteúdo de requisição apareça, mesmo em `DEBUG`.
+
+## 12. Testes
+
+### Testes automáticos (simulados, sem chamada real ao LLM)
+
+Não exigem chave nem internet. O cliente do LLM é substituído por um objeto falso. O `pytest` não faz parte das dependências de execução; instale as de desenvolvimento antes:
+
+```
+pip install -r requirements-dev.txt
+pytest
+```
+
+Cobrem: validação de entrada (vazia e com espaços), carregamento e validação da configuração, montagem da solicitação, tratamento de respostas simuladas (válida, vazia, inesperada, cortada), tradução de erros simulados do serviço (credencial inválida, falha de conexão, timeout, limite de uso, indisponibilidade, modelo recusado), ausência de dados sensíveis nos logs e fluxo completo do `main`.
+
+Resultado da última execução: **39 testes passaram**.
+
+### Testes reais (manuais, com chamada ao LLM)
+
+Executados à mão com `python main.py` e registrados em `RELATORIO_EXECUCAO.md`:
+
+| Cenário | Como provocar |
+|---|---|
+| Entrada válida | Digitar uma descrição de estudo |
+| Entrada vazia | Pressionar Enter sem digitar |
+| Credencial ausente | Remover `LLM_API_KEY` do `.env` |
+| Credencial inválida | Usar uma chave qualquer inválida |
+| Falha de comunicação | Usar uma `LLM_API_URL` inexistente ou desligar a internet |
+| Resposta cortada | Usar `LLM_MAX_TOKENS` muito baixo (por exemplo, 20) |
+
+## 13. Limitações conhecidas
+
+- O LLM pode sugerir bibliotecas ou classificadores de forma imprecisa ou desatualizada; a saída é um ponto de partida e deve ser conferida na documentação oficial de cada biblioteca.
+- A resposta não é determinística: a mesma descrição pode gerar listas diferentes.
+- A entrada é de uma linha só.
+- O funcionamento depende da disponibilidade e das cotas do serviço Gemini; em caso de limite de uso, é preciso aguardar antes de tentar de novo.
+- Respostas muito longas podem ser cortadas pelo limite de tokens; nesse caso o programa avisa e orienta a aumentar `LLM_MAX_TOKENS`.
+
+## 14. Uso de IA no desenvolvimento
+
+Ferramentas de IA foram usadas como apoio durante o desenvolvimento deste projeto, e tudo o que foi incorporado foi revisado, testado e compreendido pelo autor.
+
+- **No funcionamento do programa:** o LLM usado em tempo de execução é o Gemini (Google AI Studio), chamado pela API compatível com a da OpenAI.
+- **No desenvolvimento:** o Claude (Anthropic) foi usado como assistente de programação, principalmente no nível Avançado, para:
+  - sugerir a organização da configuração (parâmetros opcionais como `LLM_TIMEOUT`, `LLM_MAX_TOKENS` e `LLM_TEMPERATURE` lidos do `.env`) e dos registros (logs) sem dados sensíveis;
+  - propor e revisar testes automáticos sem chamada real ao LLM (`pytest`);
+  - ajudar a interpretar falhas dos testes e a revisar o tratamento de erros;
+  - redigir e revisar a documentação (este README e o `RELATORIO_EXECUCAO.md`).
+- **Como foi verificado:** cada sugestão foi aplicada ao código, executada e validada com `pytest` e com execuções reais pelo terminal. Em um caso, uma sugestão aplicada de forma incompleta fez os testes falharem, e a correção foi feita a partir do resultado do `pytest`.
+
+O detalhamento (tarefa delegada, resultado aproveitado, correções e forma de verificação) está em [`RELATORIO_EXECUCAO.md`](RELATORIO_EXECUCAO.md).
+
+## 15. Vídeo
+
+<COLE_AQUI_O_LINK_DO_YOUTUBE_NAO_LISTADO>
