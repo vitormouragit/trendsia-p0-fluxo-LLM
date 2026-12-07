@@ -13,3 +13,9 @@ def validar_entrada(texto: str) -> str:
             "por exemplo: 'Quero comparar classificadores para detectar spam em e-mails'."
         )
     return texto
+
+def ler_entrada() -> str:
+    try:
+        return input("Descreva o seu estudo: ")
+    except EOFError:
+        return ""

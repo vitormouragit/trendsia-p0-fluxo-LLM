@@ -1,28 +1,28 @@
 import openai
-import os
 
 from src.config import Config
 from src.erros import (
     CredencialInvalida, ErroApp, FalhaComunicacao, ServicoIndisponivel, TempoEsgotado,
 )
 
-TEMPERATURA = 0.2
-TIMEOUT_SEGUNDOS = float(os.getenv("LLM_TIMEOUT", "60"))
 
 def criar_cliente(config: Config) -> openai.OpenAI:
-    return openai.OpenAI(api_key=config.chave, base_url=config.url, timeout=TIMEOUT_SEGUNDOS)
+    return openai.OpenAI(api_key=config.chave, base_url=config.url, timeout=config.timeout)
 
 
-def chamar_llm(cliente, modelo: str, mensagens: list[dict]):
+def chamar_llm(cliente, config: Config, mensagens: list[dict]):
     """Chama o modelo e devolve o objeto de resposta bruto (sem interpretá-lo)."""
     try:
         return cliente.chat.completions.create(
-            model=modelo, messages=mensagens, temperature=TEMPERATURA
+            model=config.modelo,
+            messages=mensagens,
+            temperature=config.temperature,
+            max_tokens=config.max_tokens,
         )
     # APITimeoutError é subclasse de APIConnectionError: precisa vir antes.
     except openai.APITimeoutError as e:
         raise TempoEsgotado(
-            f"O serviço não respondeu em {TIMEOUT_SEGUNDOS}s. Tente novamente."
+            f"O serviço não respondeu em {config.timeout:g}s. Tente novamente."
         ) from e
     except openai.APIConnectionError as e:
         raise FalhaComunicacao(
